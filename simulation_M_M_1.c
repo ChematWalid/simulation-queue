@@ -3,6 +3,7 @@
 #include "queue.h"
 #include "sorted_list.h"
 #include <math.h>
+#include <time.h>
 
 double expRandom(double mean) {
     double u = (double)rand() / ((double)RAND_MAX + 1.0);
