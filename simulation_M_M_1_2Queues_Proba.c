@@ -86,8 +86,10 @@ void Arrival(double arrivalTime, double serviceTime) {
     Client c;
     c.id = nextId++;
     c.ArrivalTime = Tnow;
+    c.QueueArrivalTime = Tnow;
     c.StartServiceTime = 0.0;
     c.ServiceTime = expRandom(serviceTime);
+    c.TotalWaiting = 0.0;
 
     pushQueue(&waitingQueue1, c);
 
@@ -103,6 +105,7 @@ void StartService1() {
     server1 = BUSY;
 
     clientInService1 = popQueue(&waitingQueue1);
+    clientInService1.TotalWaiting += Tnow - clientInService1.QueueArrivalTime;
     clientInService1.StartServiceTime = Tnow;
 
     createEvent(DEPARTURE_1, Tnow + clientInService1.ServiceTime);
@@ -110,6 +113,7 @@ void StartService1() {
 
 void Departure1() {
     Client c = clientInService1;
+    c.QueueArrivalTime = Tnow;
 
     pushQueue(&waitingQueue2, c);
 
@@ -131,6 +135,7 @@ void StartService2() {
     server2 = BUSY;
 
     clientInService2 = popQueue(&waitingQueue2);
+    clientInService2.TotalWaiting += Tnow - clientInService2.QueueArrivalTime;
     clientInService2.StartServiceTime = Tnow;
     createEvent(DEPARTURE_2, Tnow + clientInService2.ServiceTime);
 }
@@ -141,6 +146,7 @@ void Departure2(double reenterProbability , double queue1Probability) {
     AdditionalEvent event = getAdditionalEvent(reenterProbability);
     if(event == REENTER){
         QueueSelection queueSelection = getQueueSelection(queue1Probability);
+        clientInService2.QueueArrivalTime = Tnow;
         if(queueSelection == QUEUE_1){
             pushQueue(&waitingQueue1, clientInService2);
             if(server1 == IDLE){
@@ -153,7 +159,7 @@ void Departure2(double reenterProbability , double queue1Probability) {
     }
     else{
         sumResponse += Tnow - clientInService2.ArrivalTime;
-        sumWaiting += (clientInService2.StartServiceTime - clientInService2.ArrivalTime);
+        sumWaiting += clientInService2.TotalWaiting;
         clientServed++;
     }
     
